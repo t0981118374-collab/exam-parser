@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo ExamParser v3.0.0 (7 Modes + BBCode + RichText)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1020px; margin: 20px auto; padding: 0 16px; background: #f4f4f1; color: #141414; }
+    h1 { font-size: 18px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
+    textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 13px; padding: 12px; border: 1px solid #141414; background: #fff; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+    select, button { border: 1px solid #141414; padding: 7px 12px; font-size: 13px; font-weight: 700; }
+    button { background: #141414; color: #fff; cursor: pointer; }
+    button:hover { background: #2e2e2e; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    pre { background: #141414; color: #d1fae5; padding: 12px; overflow: auto; max-height: 480px; font-size: 12px; margin: 0; }
+    .preview { background: #fff; border: 1px solid #141414; padding: 12px; max-height: 480px; overflow: auto; font-size: 13px; }
+    .q-card { border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 10px; }
+    .opt-ok { color: #047857; font-weight: 700; }
+    .center { text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>Demo ExamParser &amp; RichText Engine v3.0.0</h1>
+  <textarea id="input" rows="13">SỞ GD&ĐT HÀ NỘI
+ĐỀ THI MINH HỌA v3.0
+[part type="1lc" name="PHẦN I"]Trắc nghiệm nhiều lựa chọn[/part]
+Câu 1: [b]Thủ đô[/b] của Việt Nam là gì? (Tính $1+1=2$)
+A. Hà Nội   B. Đà Nẵng   C. Huế   D. Cần Thơ
+Đáp án: A
+Lời giải: Hà Nội là thủ đô của nước Việt Nam.
+
+[part type="tf" name="PHẦN II"]Câu trắc nghiệm đúng sai[/part]
+[q num="2"]Cho các phát biểu về lập trình:
+[code]
+Câu 99: không được cắt nhầm trong code
+[/code]
+a) HTML dùng để tạo cấu trúc trang web
+b) CSS dùng để tạo kiểu dáng
+c) JS không chạy được trên trình duyệt
+d) 1 + 1 = 2
+[ans]a-Đ, b-Đ, c-S, d-Đ[/ans]
+[/q]
+
+[part type="short" name="PHẦN III"]Trả lời ngắn[/part]
+Câu 3: Tính quãng đường sau 5s với $v = 10$ m/s.
+Đáp án: 50</textarea>
+
+  <div class="bar">
+    <select id="mode">
+      <option value="hybrid_loop">hybrid_loop (Khuyên dùng)</option>
+      <option value="hybrid">hybrid</option>
+      <option value="general_loop">general_loop</option>
+      <option value="normal">normal</option>
+      <option value="strict">strict</option>
+      <option value="simple">simple</option>
+    </select>
+    <label><input type="checkbox" id="md" checked /> Tự nhận diện Markdown</label>
+    <label><input type="checkbox" id="html" checked /> Render RichText HTML</label>
+    <button id="run">Phân tách đề thi</button>
+  </div>
+
+  <div class="grid">
+    <div>
+      <strong>Xem trước RichText HTML:</strong>
+      <div id="preview" class="preview">Nhấn "Phân tách đề thi"...</div>
+    </div>
+    <div>
+      <strong>JSON Đầu ra:</strong>
+      <pre id="output">{}</pre>
+    </div>
+  </div>
+
+  <script src="./lib/exam-parser.global.js"></script>
+  <script>
+    document.getElementById('run').addEventListener('click', function () {
+      var text = document.getElementById('input').value;
+      var mode = document.getElementById('mode').value;
+      var markdown = document.getElementById('md').checked ? 'auto' : false;
+      var renderHtml = document.getElementById('html').checked;
+
+      var result = ExamParser.parse(text, { mode: mode, markdown: markdown, renderHtml: renderHtml });
+      document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+
+      var html = '<div style="margin-bottom:8px;font-size:12px;color:#555">Mode: <b>' + result.metrics.mode + '</b> | Chiến lược: <b>' + (result.metrics.selectedStrategy || '1-pass') + '</b> | Câu hợp lệ: <b>' + result.metrics.parsedSuccessfully + '/' + result.metrics.totalQuestions + '</b></div>';
+      result.questions.forEach(function (q) {
+        html += '<div class="q-card"><div><b>Câu ' + q.number + '</b> [' + (q.questionType || '') + ']: ' + (q.stemHtml || q.stem) + '</div>';
+        q.options.forEach(function (o) {
+          html += '<div class="' + (o.isCorrect ? 'opt-ok' : '') + '">' + o.key + '. ' + (o.contentHtml || o.content) + '</div>';
+        });
+        if (q.correctAnswer) html += '<div><i>Đáp án: ' + q.correctAnswer + '</i></div>';
+        html += '</div>';
+      });
+      document.getElementById('preview').innerHTML = html;
+    });
+  </script>
+</body>
+</html>

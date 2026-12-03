@@ -1,1 +1,10 @@
-{"name":"exam-parser","version":"0.2.0","main":"exam-parser.js","module":"exam-parser.esm.js","license":"MIT"}
+{
+  "name": "exam-parser",
+  "version": "3.0.0",
+  "main": "lib/exam-parser.cjs",
+  "module": "lib/exam-parser.esm.js",
+  "browser": "lib/exam-parser.global.js",
+  "types": "lib/exam-parser.d.ts",
+  "files": ["lib"],
+  "license": "MIT"
+}
